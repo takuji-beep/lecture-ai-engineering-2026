@@ -106,12 +106,23 @@ $0.000000208333/request
 <!-- 実装まで進んだら書きます。 -->
 
 - 変更したところと理由：上記の基礎で、回答が冗長であったり、途切れてしまうことが多々あり、応答指示を実施できないか検討
-
+index/lambdaへ以下を加えて実装
+# モデルID
+MODEL_ID = os.environ.get("MODEL_ID", "us.amazon.nova-lite-v1:0")
+SYSTEM_PROMPT = (
+    "質問の言語に合わせて回答してください。最初に結論を述べ、要点に絞って簡潔にまとめてください。"
+    "通常は数文以内とし、詳しい説明や箇条書きは求められた場合、または理解に必要な場合だけ加えてください。"
+    "重要な注意点は省略しないでください。"
+) 
 
 - plan の差分（最後の行と、変わるリソース）：
-
+Plan: 0 to add, 1 to change, 0 to destroy.
+ # aws_lambda_function.chat will be updated in-place
+  ~ resource "aws_lambda_function" "chat" {
+        id                             = "simplechat-chat"
+      ~ last_modified                  = "2026-12-01T11:43:27.020+0000" -> (known after apply)
 - 変更の前後の結果（同じ質問での違い）：
-
+表示に数十行かかっていた内容が３行程度に圧縮され"inputTokens": 81, "outputTokens": 98, "totalTokens": 179と同じ質問でも１／１０程度となった。
 - 戻し方と、戻した結果：
 戻す前で一度コミットし、PRしておき、元に戻し回答が概ねもとに戻った。
 
